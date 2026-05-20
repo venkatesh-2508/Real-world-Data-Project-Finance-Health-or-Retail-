@@ -1,0 +1,406 @@
+# =========================================================
+# REAL-WORLD DATA SCIENCE PROJECT
+# DOMAIN: WALMART RETAIL SALES ANALYSIS
+# =========================================================
+# Objective:
+# Perform end-to-end data analysis on a real-world
+# retail dataset to uncover trends, patterns,
+# and business insights.
+#
+# Key Features:
+# ✔ Data Cleaning
+# ✔ Data Preprocessing
+# ✔ Sales Trend Analysis
+# ✔ Correlation Analysis
+# ✔ Visualizations
+# ✔ Business Insights
+#
+# Expected Outcome:
+# ✔ Apply Data Science Skills
+# ✔ Learn Real-World Data Analysis
+# ✔ Improve Analytical Thinking
+# ✔ Generate Actionable Insights
+# =========================================================
+
+# =========================================================
+# IMPORT LIBRARIES
+# =========================================================
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Visualization Style
+sns.set_style("whitegrid")
+
+# =========================================================
+# LOAD DATASET
+# =========================================================
+
+# Replace with your dataset path
+df = pd.read_csv("Walmart_Sales.csv")
+
+print("\n=================================================")
+print("WALMART SALES DATASET LOADED SUCCESSFULLY")
+print("=================================================")
+
+# =========================================================
+# DATASET OVERVIEW
+# =========================================================
+
+print("\n========== FIRST 5 ROWS ==========")
+print(df.head())
+
+print("\n========== LAST 5 ROWS ==========")
+print(df.tail())
+
+print("\n========== DATASET SHAPE ==========")
+print("Rows :", df.shape[0])
+print("Columns :", df.shape[1])
+
+print("\n========== COLUMN NAMES ==========")
+print(df.columns)
+
+print("\n========== DATA TYPES ==========")
+print(df.dtypes)
+
+# =========================================================
+# DATA CLEANING
+# =========================================================
+
+print("\n========== MISSING VALUES ==========")
+print(df.isnull().sum())
+
+# Numerical Columns
+num_cols = df.select_dtypes(include=np.number).columns
+
+# Fill Missing Numerical Values
+for col in num_cols:
+    df[col] = df[col].fillna(df[col].mean())
+
+# Categorical Columns
+cat_cols = df.select_dtypes(include='object').columns
+
+# Fill Missing Categorical Values
+for col in cat_cols:
+    df[col] = df[col].fillna(df[col].mode()[0])
+
+# Check Duplicate Rows
+duplicates = df.duplicated().sum()
+
+print("\n========== DUPLICATE ROWS ==========")
+print("Duplicate Rows :", duplicates)
+
+# Remove Duplicates
+df.drop_duplicates(inplace=True)
+
+print("\nData Cleaning Completed Successfully!")
+
+# =========================================================
+# DATE PROCESSING
+# =========================================================
+
+# Convert Date Column
+df['Date'] = pd.to_datetime(
+    df['Date'],
+    format='%d-%m-%Y'
+)
+
+# Extract Date Features
+df['Day'] = df['Date'].dt.day
+df['Month'] = df['Date'].dt.month
+df['Year'] = df['Date'].dt.year
+
+print("\nDate Processing Completed!")
+
+# =========================================================
+# BASIC SALES ANALYSIS
+# =========================================================
+
+print("\n=================================================")
+print("SALES ANALYSIS")
+print("=================================================")
+
+# Total Sales
+total_sales = df['Weekly_Sales'].sum()
+
+print("\nTotal Sales:")
+print(total_sales)
+
+# Average Sales
+average_sales = df['Weekly_Sales'].mean()
+
+print("\nAverage Weekly Sales:")
+print(average_sales)
+
+# Maximum Sales
+max_sales = df['Weekly_Sales'].max()
+
+print("\nMaximum Weekly Sales:")
+print(max_sales)
+
+# Minimum Sales
+min_sales = df['Weekly_Sales'].min()
+
+print("\nMinimum Weekly Sales:")
+print(min_sales)
+
+# =========================================================
+# MONTHLY SALES TREND
+# =========================================================
+
+monthly_sales = df.groupby(
+    'Month'
+)['Weekly_Sales'].sum()
+
+plt.figure(figsize=(12,6))
+
+plt.plot(
+    monthly_sales.index,
+    monthly_sales.values,
+    marker='o'
+)
+
+plt.title("Monthly Sales Trend")
+plt.xlabel("Month")
+plt.ylabel("Total Weekly Sales")
+
+plt.show()
+
+# =========================================================
+# YEARLY SALES TREND
+# =========================================================
+
+yearly_sales = df.groupby(
+    'Year'
+)['Weekly_Sales'].sum()
+
+plt.figure(figsize=(8,5))
+
+yearly_sales.plot(kind='bar')
+
+plt.title("Yearly Sales Trend")
+plt.xlabel("Year")
+plt.ylabel("Total Sales")
+
+plt.show()
+
+# =========================================================
+# STORE-WISE SALES ANALYSIS
+# =========================================================
+
+store_sales = df.groupby(
+    'Store'
+)['Weekly_Sales'].sum().sort_values(
+    ascending=False
+)
+
+print("\n========== TOP 10 STORES ==========")
+print(store_sales.head(10))
+
+plt.figure(figsize=(14,6))
+
+store_sales.head(10).plot(
+    kind='bar'
+)
+
+plt.title("Top 10 Stores by Sales")
+plt.xlabel("Store")
+plt.ylabel("Total Sales")
+
+plt.show()
+
+# =========================================================
+# HOLIDAY SALES ANALYSIS
+# =========================================================
+
+holiday_sales = df.groupby(
+    'Holiday_Flag'
+)['Weekly_Sales'].mean()
+
+print("\n========== HOLIDAY SALES ANALYSIS ==========")
+print(holiday_sales)
+
+plt.figure(figsize=(6,5))
+
+holiday_sales.plot(
+    kind='bar'
+)
+
+plt.title("Holiday vs Non-Holiday Sales")
+plt.xlabel("Holiday Flag")
+plt.ylabel("Average Weekly Sales")
+
+plt.show()
+
+# =========================================================
+# TEMPERATURE VS SALES
+# =========================================================
+
+plt.figure(figsize=(8,5))
+
+sns.scatterplot(
+    x=df['Temperature'],
+    y=df['Weekly_Sales']
+)
+
+plt.title("Temperature vs Weekly Sales")
+
+plt.show()
+
+# =========================================================
+# FUEL PRICE VS SALES
+# =========================================================
+
+plt.figure(figsize=(8,5))
+
+sns.scatterplot(
+    x=df['Fuel_Price'],
+    y=df['Weekly_Sales']
+)
+
+plt.title("Fuel Price vs Weekly Sales")
+
+plt.show()
+
+# =========================================================
+# UNEMPLOYMENT VS SALES
+# =========================================================
+
+plt.figure(figsize=(8,5))
+
+sns.scatterplot(
+    x=df['Unemployment'],
+    y=df['Weekly_Sales']
+)
+
+plt.title("Unemployment vs Weekly Sales")
+
+plt.show()
+
+# =========================================================
+# SALES DISTRIBUTION
+# =========================================================
+
+plt.figure(figsize=(10,5))
+
+sns.histplot(
+    df['Weekly_Sales'],
+    kde=True
+)
+
+plt.title("Weekly Sales Distribution")
+
+plt.show()
+
+# =========================================================
+# BOXPLOT ANALYSIS
+# =========================================================
+
+plt.figure(figsize=(10,5))
+
+sns.boxplot(
+    x=df['Weekly_Sales']
+)
+
+plt.title("Weekly Sales Boxplot")
+
+plt.show()
+
+# =========================================================
+# CORRELATION ANALYSIS
+# =========================================================
+
+correlation = df[num_cols].corr()
+
+print("\n========== CORRELATION MATRIX ==========")
+print(correlation)
+
+plt.figure(figsize=(12,8))
+
+sns.heatmap(
+    correlation,
+    annot=True,
+    cmap='coolwarm'
+)
+
+plt.title("Correlation Heatmap")
+
+plt.show()
+
+# =========================================================
+# STORE PERFORMANCE CATEGORY
+# =========================================================
+
+high_sales_store = store_sales.idxmax()
+low_sales_store = store_sales.idxmin()
+
+print("\n========== STORE PERFORMANCE ==========")
+
+print("\nHighest Performing Store:")
+print(high_sales_store)
+
+print("\nLowest Performing Store:")
+print(low_sales_store)
+
+# =========================================================
+# BUSINESS INSIGHTS
+# =========================================================
+
+print("""
+=================================================
+BUSINESS INSIGHTS
+=================================================
+
+1. Identified monthly and yearly sales trends.
+
+2. Determined top-performing Walmart stores.
+
+3. Compared holiday and non-holiday sales.
+
+4. Analyzed impact of temperature on sales.
+
+5. Evaluated fuel price and unemployment influence.
+
+6. Identified correlations between economic factors.
+
+7. Generated insights for business decision-making.
+
+=================================================
+""")
+
+# =========================================================
+# SAVE CLEANED DATASET
+# =========================================================
+
+df.to_csv(
+    "cleaned_walmart_sales.csv",
+    index=False
+)
+
+print("\nCleaned Dataset Saved Successfully!")
+
+# =========================================================
+# PROJECT COMPLETION REPORT
+# =========================================================
+
+print("""
+=================================================
+REAL-WORLD DATA PROJECT COMPLETED SUCCESSFULLY
+=================================================
+
+Project Outcomes Achieved:
+✔ Real-World Retail Data Analysis
+✔ Data Cleaning & Processing
+✔ Sales Trend Visualization
+✔ Correlation Analysis
+✔ Business Insight Generation
+✔ Applied Data Science Skills
+✔ Improved Analytical Thinking
+
+Generated File:
+✔ cleaned_walmart_sales.csv
+
+=================================================
+""")
